@@ -1,5 +1,5 @@
-const SUPABASE_URL = localStorage.getItem('kv_supabase_url') || '';
-const SUPABASE_ANON_KEY = localStorage.getItem('kv_supabase_anon') || '';
+const SUPABASE_URL_KEY = 'kv_supabase_url';
+const SUPABASE_ANON_KEY = 'kv_supabase_anon';
 
 const $ = id => document.getElementById(id);
 const show = id => $(id).classList.remove('hidden');
@@ -10,14 +10,15 @@ let channel = null;
 let roomCode = null;
 let playerId = crypto.randomUUID();
 let playerName = '';
+let isHost = false;
 
 function setStatus(message) {
   $('status').textContent = message;
 }
 
 async function connect() {
-  let url = SUPABASE_URL;
-  let key = SUPABASE_ANON_KEY;
+  let url = localStorage.getItem(SUPABASE_URL_KEY) || '';
+  let key = localStorage.getItem(SUPABASE_ANON_KEY) || '';
 
   if (!url || !key) {
     url = prompt('Supabase Project URL:');
@@ -28,8 +29,8 @@ async function connect() {
 
     url = url.replace(/\/rest\/v1\/?$/, '').replace(/\/$/, '');
 
-    localStorage.setItem('kv_supabase_url', url);
-    localStorage.setItem('kv_supabase_anon', key);
+    localStorage.setItem(SUPABASE_URL_KEY, url);
+    localStorage.setItem(SUPABASE_ANON_KEY, key);
   }
 
   try {
@@ -40,7 +41,7 @@ async function connect() {
     supabase = createClient(url, key);
     return true;
   } catch (error) {
-    alert('Nem sikerült kapcsolódni: ' + error.message);
+    alert('Kapcsolódási hiba: ' + error.message);
     return false;
   }
 }
@@ -70,6 +71,11 @@ function renderPlayers() {
     .join('') || '<li>Várakozás játékosokra...</li>';
 }
 
+function showGame() {
+  show('game');
+  $('roomStatus').textContent = 'A játék elkezdődött!';
+}
+
 async function enterRoom(code) {
   roomCode = code.toUpperCase();
 
@@ -79,33 +85,41 @@ async function enterRoom(code) {
   show('room');
 
   $('roomStatus').textContent = 'Kapcsolódás...';
+  $('startGame').disabled = !isHost;
+
+  if (!isHost) {
+    $('roomStatus').textContent = 'Várakozás a házigazdára...';
+  }
 
   channel = supabase.channel('room:' + roomCode, {
     config: {
       presence: { key: playerId },
-      broadcast: { self: true }
+      broadcast: { self: false }
     }
   });
 
   channel.on('presence', { event: 'sync' }, renderPlayers);
 
-  channel.on('broadcast', { event: 'game-start' }, () => {
-    show('game');
-    $('roomStatus').textContent = 'A játék elkezdődött!';
+  channel.on('broadcast', { event: 'game-start' }, payload => {
+    showGame();
   });
 
-  const status = await channel.subscribe(async state => {
+  channel.subscribe(async state => {
     if (state === 'SUBSCRIBED') {
       await channel.track({
         id: playerId,
         name: playerName,
+        host: isHost,
         joined_at: new Date().toISOString()
       });
 
-      $('roomStatus').textContent =
-        'Sikeresen csatlakoztál! Oszd meg a szobakódot a másik játékossal.';
-
       renderPlayers();
+
+      if (isHost) {
+        $('roomStatus').textContent = 'Te vagy a házigazda. Elindíthatod a játékot!';
+      } else {
+        $('roomStatus').textContent = 'Sikeresen csatlakoztál! Várakozás a házigazdára...';
+      }
     }
 
     if (state === 'CHANNEL_ERROR' || state === 'TIMED_OUT') {
@@ -117,6 +131,7 @@ async function enterRoom(code) {
 
 $('createRoom').addEventListener('click', async () => {
   playerName = $('playerName').value.trim() || 'Játékos';
+  isHost = true;
 
   if (!await connect()) return;
 
@@ -125,6 +140,7 @@ $('createRoom').addEventListener('click', async () => {
 
 $('joinRoom').addEventListener('click', async () => {
   playerName = $('playerName').value.trim() || 'Játékos';
+  isHost = false;
 
   const code = $('roomCode').value.trim();
 
@@ -150,15 +166,22 @@ $('copyInvite').addEventListener('click', async () => {
 });
 
 $('startGame').addEventListener('click', async () => {
-  if (channel) {
-    await channel.send({
-      type: 'broadcast',
-      event: 'game-start',
-      payload: { round: 1 }
-    });
-  }
+  if (!isHost || !channel) return;
 
-  show('game');
+  const result = await channel.send({
+    type: 'broadcast',
+    event: 'game-start',
+    payload: {
+      started: true,
+      roomCode
+    }
+  });
+
+  if (result === 'ok') {
+    showGame();
+  } else {
+    $('roomStatus').textContent = 'Nem sikerült elindítani a játékot.';
+  }
 });
 
 if (location.hash.startsWith('#room=')) {
