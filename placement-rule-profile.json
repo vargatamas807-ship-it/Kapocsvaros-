@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "source": "Kapocsváros hivatalos szabályfüzetének korábban készített átirata",
+  "confirmedFromTranscription": [
+    "A bója legalább egy helyszínlapkával él-szomszédos legyen; az átlós érintkezés nem elegendő.",
+    "Eltérő tipp esetén a polgármester választja ki az új helyszín helyét.",
+    "A bónuszlapka színes oldalával felfelé új helyszínlapka nem kerülhet mellé."
+  ],
+  "conservativeInterpretations": [
+    {
+      "id": "mayor_mismatch_diagonal_only",
+      "interpretation": "A polgármester eltérő tipp utáni mezője legalább egy meglévő lapkával átlósan érintkezik, de egyetlen meglévő lapkával sem érintkezik éllel.",
+      "status": "needs_rulebook_visual_confirmation",
+      "reason": "Az átirat rövid mondata nem rögzíti egyértelműen, hogy a csak átlós kapcsolat a teljes környezetre vagy legalább egy lapkapárra vonatkozik."
+    },
+    {
+      "id": "ordinary_placement_orthogonal_contact",
+      "interpretation": "A normál új lapka legalább egy meglévő lapkával él-szomszédos.",
+      "status": "partial",
+      "reason": "A teljes elhelyezési szabály a lapkák szélein lévő út-/fasor-geometriától és az adott fázistól is függ."
+    }
+  ],
+  "notImplemented": [
+    "A lapkák élein lévő utak/fasorok tényleges illeszkedése.",
+    "A 41 pontos mintapélda hitelesített geometriai regressziós tesztje.",
+    "A bónuszlapkák teljes oldal- és forgatásfüggő korlátozásai."
+  ]
+}
