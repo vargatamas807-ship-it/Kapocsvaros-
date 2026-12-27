@@ -1,7 +1,11 @@
 # Kapocsváros – Alfa 33
 
-Online kommunikációs réteg.
+Supabase Realtime kommunikációs adapter alap a Kapocsváros online játékához.
 
-A Supabase Realtime alapú játékparancs- és állapotüzenetek továbbításának fejlesztése.
+## Tartalom
+- `src/room-transport.js`: transport adapter szobánkénti broadcast eseményekhez.
+- `src/room-protocol.js`: eseménynevek és egyszerű üzenetvalidálás.
+- `test/`: mock alapú automatizált tesztek.
+- `docs/INTEGRATION.md`: fokozatos integrációs útmutató.
 
-Ez a fázis nem helyettesíti a teljes szerveroldali játékmotort.
+Ez önmagában még nem kapcsolódik a GitHub/Vercel alkalmazáshoz, és nem módosítja a meglévő lobbyt. A meglévő `app.js` pontos tartalmának ellenőrzése után lehet biztonságosan bekötni.
