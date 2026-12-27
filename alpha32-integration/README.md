@@ -1,11 +1,19 @@
-# Kapocsváros – Alfa 32
+# Kapocsváros – Alfa 32 staging
 
-Ez a mappa a Kapocsváros digitális változatának integrációs fejlesztéseit tartalmazza.
+Ez egy különálló, ellenőrizhető integrációs csomag. Nem írja felül a meglévő `index.html`, `style.css`, `app.js` vagy `supabase.sql` fájlokat.
 
-A meglévő online lobby fájljait nem módosítja.
+## Tartalom
+- `src/snapshot-guard.js`: kliensoldali snapshot-revízió védelem és privát mezők kiszűrése.
+- `src/command-ledger.js`: memóriabeli idempotencia-nyilvántartó parancsazonosítókhoz.
+- `test/`: Node.js beépített tesztek.
+- `docs/INTEGRATION.md`: biztonságos beillesztési terv és ismert korlátok.
 
-A teljes csomag tesztjei:
-- 8 sikeres
-- 0 sikertelen
+## Teszt
+Node.js 18 vagy újabb verzióval:
 
-A motor és az éles Supabase-kapcsolat későbbi integrációt igényel.
+```sh
+npm test
+```
+
+## Fontos
+Ez nem a teljes Kapocsváros-játékmotor, nem tartalmazza a hitelesített 57 lapkás/114 oldalas/456 élrekordos katalógust, és nem telepít Supabase SQL-t. A meglévő GitHub-repository forráskódja ebben a munkamenetben nem volt elérhető, ezért a lobbyhoz való közvetlen bekötést nem állítjuk késznek.
