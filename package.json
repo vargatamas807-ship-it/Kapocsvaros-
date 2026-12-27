@@ -1,8 +1,0 @@
-{
-  "name": "kapocsvaros-alpha19-placement-rules",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "test": "node --test"
-  }
-}
