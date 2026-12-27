@@ -1,19 +1,12 @@
-# Kapocsváros – Alfa 32 staging
+# Kapocsváros – Alfa 36
+## Parancsátjáró és jogosultsági kapu
 
-Ez egy különálló, ellenőrizhető integrációs csomag. Nem írja felül a meglévő `index.html`, `style.css`, `app.js` vagy `supabase.sql` fájlokat.
+Ez a modul a kliensről érkező játékparancsokat egységes, ellenőrizhető borítékba rendezi.
+Ellenőrzi a kötelező mezőket, a szobát, a szerepkört, a várt állapotverziót és a parancsazonosítót.
 
-## Tartalom
-- `src/snapshot-guard.js`: kliensoldali snapshot-revízió védelem és privát mezők kiszűrése.
-- `src/command-ledger.js`: memóriabeli idempotencia-nyilvántartó parancsazonosítókhoz.
-- `test/`: Node.js beépített tesztek.
-- `docs/INTEGRATION.md`: biztonságos beillesztési terv és ismert korlátok.
+**Fontos:** ez önálló, szerveroldali integrációra szánt segédmodul. Nem Supabase RPC,
+nem hitelesítési rendszer, és nem bizonyítja, hogy az online játék már integrálva van.
+A szerepköröket és az aktuális revision értéket megbízható szerveroldali állapotból
+kell átadni, nem a kliens által megadott értékekből.
 
-## Teszt
-Node.js 18 vagy újabb verzióval:
-
-```sh
-npm test
-```
-
-## Fontos
-Ez nem a teljes Kapocsváros-játékmotor, nem tartalmazza a hitelesített 57 lapkás/114 oldalas/456 élrekordos katalógust, és nem telepít Supabase SQL-t. A meglévő GitHub-repository forráskódja ebben a munkamenetben nem volt elérhető, ezért a lobbyhoz való közvetlen bekötést nem állítjuk késznek.
+Futtatás: `npm test`
